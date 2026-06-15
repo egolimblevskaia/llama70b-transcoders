@@ -1,0 +1,64 @@
+# Phase 3 sweep: layer 50, 6 variants (k in {24,32,48} x lr in {7e-5,2e-4}),
+# 150M tokens, 2 GPUs, one shared activation stream.
+# See configs/smoke.yaml for per-key commentary.
+
+run_name: sweep_layer50
+seed: 0
+run_root: runs
+placement: auto                # 6 units -> 3 per GPU
+norms_path: null
+norm_estimation_tokens: 10_000_000
+
+model:
+  name: /data/cluster/users/golimblevskaia/llama70b-transcoders/data/models/Llama-3.3-70B-Instruct
+  dtype: bfloat16
+  hook_layers: [50]
+  # 3 fp32 transcoders+Adam per GPU ~ 106 GB; cap the LLM at 66 GB/GPU
+  # (132 GB total covers the deepest sweep layer 70 -> 71-layer stack ~ 124 GB).
+  max_memory_gb: {0: 66, 1: 66}
+  attn_implementation: sdpa
+
+data:
+  tokenized_dir: data/tokenized/train
+  seq_len: 2048
+  num_jobs: 1
+  job_index: 0
+  row_range: null
+
+transcoder:
+  d_model: 8192
+  d_features: 131072
+  activation: batchtopk
+  auxk_alpha: 0.03125
+  dead_tokens_threshold: 10_000_000
+  threshold_ema_decay: 0.997
+
+variants:
+  - {k: 24, lr: 7.0e-5}
+  - {k: 24, lr: 2.0e-4}
+  - {k: 32, lr: 7.0e-5}
+  - {k: 32, lr: 2.0e-4}
+  - {k: 48, lr: 7.0e-5}
+  - {k: 48, lr: 2.0e-4}
+
+training:
+  token_budget: 150_000_000
+  batch_tokens: 524_288        # -> 286 steps
+  model_micro_seqs: 16
+  tc_micro_tokens: 8_192
+  lr_warmup_steps: 50          # ~17% of the short sweep run (prod: 1000)
+  cooldown_frac: 0.2
+  grad_clip: 1.0
+  adam_betas: [0.9, 0.999]
+  adam_eps: 1.0e-8
+  exclude_tokens: [128000]
+
+log:
+  wandb_project: llama70b-transcoders
+  wandb_entity: hhixai
+  log_every_steps: 5
+
+checkpoint:
+  every_minutes: 90.0
+  every_steps: 0
+  keep_last: 2

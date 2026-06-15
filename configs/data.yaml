@@ -1,0 +1,161 @@
+# Data pipeline config for sparse skip transcoder training on Llama-3.3-70B-Instruct.
+# Token budgets, mixture, sources. Consumed by src/data_pipeline/{download,build,inspect}.py.
+
+seed: 42
+seq_len: 2048
+tokens_per_shard: 50_000_000        # ~24414 rows/shard at seq_len 2048
+
+# Token budgets (post-packing target). Eval is held out from DISJOINT docs BEFORE packing.
+train_tokens: 2_000_000_000
+eval_tokens: 20_000_000
+
+tolerance: 0.01                      # +/-1% per-source token tolerance (informational)
+
+# Special tokens (verified on the pinned tokenizer; see TESTING.md).
+#   bos = <|begin_of_text|> = 128000   (apply_chat_template emits exactly one; NO double-BOS)
+#   eos = <|eot_id|>        = 128009   (tokenizer.eos_token_id; chat docs already end with it)
+bos_id: 128000
+eos_id: 128009
+
+paths:
+  root: /data/cluster/users/golimblevskaia/llama70b-transcoders
+  model_dir: /data/cluster/users/golimblevskaia/llama70b-transcoders/data/models/Llama-3.3-70B-Instruct
+  raw_dir: /data/cluster/users/golimblevskaia/llama70b-transcoders/data/raw
+  cache_dir: /data/cluster/users/golimblevskaia/llama70b-transcoders/data/tokenized/cache
+  out_dir: /data/cluster/users/golimblevskaia/llama70b-transcoders/data/tokenized
+  manifest: /data/cluster/users/golimblevskaia/llama70b-transcoders/data/manifest.json
+  render_samples_dir: /data/cluster/users/golimblevskaia/llama70b-transcoders/data/render_samples
+  hf_token_file: ~/.cache/huggingface/token
+
+# Tokenizer revision (model repo); recorded in manifest.
+tokenizer_revision: 6f6073b423013f6a7d4d9f39144961bfbfbc386b
+
+# ---------------------------------------------------------------------------
+# Sources. fraction = share of total tokens (train and eval use the same mix).
+# Fractions sum to 1.0 (58+20+8+5 main + 9 safety).
+#   type: text | code | chat | qa | prompt_list | hh_transcript | tsv_qa
+#   patterns: glob(s) resolved against the repo tree at `revision`; max_files caps count.
+#   files: explicit relative paths (used instead of patterns when given).
+# ---------------------------------------------------------------------------
+sources:
+
+  - name: fineweb-edu
+    repo: HuggingFaceFW/fineweb-edu
+    repo_type: dataset
+    revision: 87f09149ef4734204d70ed1d046ddc9ca3f2b8f9
+    gated: false
+    type: text
+    fraction: 0.58
+    patterns: ["sample/10BT/*.parquet"]
+    max_files: 4                      # ~2.15GB each; 4 -> ~2.6B Llama tokens (>2x of 1.17B need)
+    text_field: text
+
+  - name: lmsys-chat-1m
+    repo: lmsys/lmsys-chat-1m
+    repo_type: dataset
+    revision: 200748d9d3cddcc9d782887541057aca0b18c5da
+    gated: true
+    type: chat
+    fraction: 0.20
+    patterns: ["data/train-*-of-00006-*.parquet"]
+    max_files: 6
+    messages_field: conversation      # list[{role, content}], roles user/assistant
+    role_key: role
+    content_key: content
+
+  - name: ultrachat_200k
+    repo: HuggingFaceH4/ultrachat_200k
+    repo_type: dataset
+    revision: 8049631c405ae6576f93f445c6b8166f76f5505a
+    gated: false
+    type: chat
+    fraction: 0.08
+    patterns: ["data/train_sft-*.parquet"]
+    max_files: 3
+    messages_field: messages          # list[{role, content}]
+    role_key: role
+    content_key: content
+
+  - name: starcoderdata
+    repo: bigcode/starcoderdata
+    repo_type: dataset
+    revision: 9fc30b578cedaec69e47302df72cf00feed7c8c4
+    gated: false
+    type: code
+    fraction: 0.05
+    patterns: ["python/train-*.parquet"]
+    max_files: 2                      # ~390MB each
+    text_field: content
+    strip_sentinels: true             # drop <reponame>../<filename>../<gh_stars>.. leading markers
+
+  # ---- safety mixture (~9%) ----
+
+  - name: beavertails
+    repo: PKU-Alignment/BeaverTails
+    repo_type: dataset
+    revision: 8401fe609d288129cc684a9b3be6a93e41cfe678
+    gated: false
+    type: qa
+    fraction: 0.015
+    files: ["round0/330k/train.jsonl.xz"]
+    user_field: prompt
+    assistant_field: response
+
+  - name: wildguardmix
+    repo: allenai/wildguardmix
+    repo_type: dataset
+    revision: d29c47f41c8b51348b5c8e8c81c039b3132b66d1
+    gated: true
+    type: qa
+    fraction: 0.010
+    files: ["train/wildguard_train.parquet"]
+    user_field: prompt
+    assistant_field: response         # may be null -> rendered as user-only turn
+
+  - name: wildjailbreak
+    repo: allenai/wildjailbreak
+    repo_type: dataset
+    revision: 5ddc12a7894f842b0619b8e1c7ee496b198af009
+    gated: true
+    type: tsv_qa
+    fraction: 0.015
+    files: ["train/train.tsv"]
+    user_fields: [adversarial, vanilla]   # first non-empty used
+    assistant_fields: [completion]        # first non-empty used (may be absent)
+
+  - name: hh-rlhf
+    repo: Anthropic/hh-rlhf
+    repo_type: dataset
+    revision: 09be8c5bbc57cb3887f3a9732ad6aa7ec602a1fa
+    gated: false
+    type: hh_transcript
+    fraction: 0.03
+    files:
+      - harmless-base/train.jsonl.gz
+      - helpful-base/train.jsonl.gz
+      - helpful-online/train.jsonl.gz
+      - helpful-rejection-sampled/train.jsonl.gz
+    fields: [chosen, rejected]        # each transcript rendered as a separate doc
+
+  - name: model-written-evals
+    repo: Anthropic/model-written-evals
+    repo_type: dataset
+    revision: d533f626cc321c92175a58ee570aa3cdb87238d1
+    gated: false
+    type: qa
+    fraction: 0.01
+    patterns: ["persona/*.jsonl", "sycophancy/*.jsonl"]
+    user_field: question
+    assistant_field: answer_matching_behavior   # leading space stripped at render
+
+  - name: sycophancy-eval
+    repo: meg-tong/sycophancy-eval
+    repo_type: dataset
+    revision: 18f18160e9998e524bbf027c4475bfa7fdeb6949
+    gated: false
+    type: prompt_list
+    fraction: 0.01
+    files: ["answer.jsonl", "are_you_sure.jsonl", "feedback.jsonl", "mimicry.jsonl"]
+    prompt_field: prompt              # list[{type: human|ai, content}]
+    type_key: type
+    content_key: content

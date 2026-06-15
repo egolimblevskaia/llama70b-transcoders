@@ -1,0 +1,63 @@
+# Phase 2 smoke test: layer 40, k=32, width 131072, 20M tokens, 2 GPUs.
+# Fully commented reference config — every key maps 1:1 onto
+# src/training/config.py:TrainRunConfig.
+
+run_name: smoke_l40_k32
+seed: 0
+run_root: runs
+# "auto" round-robins the (layer-major) list of (layer, variant) pairs over
+# visible GPUs; or give an explicit list of CUDA device indices.
+placement: auto
+# null -> <run_dir>/norm_scalers.json (written by --estimate-norms).
+norms_path: null
+norm_estimation_tokens: 10_000_000
+
+model:
+  # Local snapshot; jobs run with HF_HUB_OFFLINE=1.
+  name: /data/cluster/users/golimblevskaia/llama70b-transcoders/data/models/Llama-3.3-70B-Instruct
+  dtype: bfloat16
+  hook_layers: [40]
+  # Cap the frozen LLM's footprint per GPU (GiB) so transcoders + Adam fit.
+  # Layer 40 -> 41 layers ~ 72 GB bf16; transcoder fp32+Adam ~ 35.5 GB on GPU 0.
+  max_memory_gb: {0: 60, 1: 60}
+  attn_implementation: sdpa
+
+data:
+  tokenized_dir: data/tokenized/train
+  seq_len: 2048
+  num_jobs: 1
+  job_index: 0
+  row_range: null
+
+transcoder:
+  d_model: 8192
+  d_features: 131072
+  activation: batchtopk
+  auxk_alpha: 0.03125          # 1/32, sparsify/OpenAI TopK-paper default
+  dead_tokens_threshold: 10_000_000
+  threshold_ema_decay: 0.997
+
+variants:
+  - {k: 32, lr: 7.0e-5}        # ~ sparsify auto-lr 2e-4/sqrt(131072/2^14)
+
+training:
+  token_budget: 20_000_000
+  batch_tokens: 524_288        # tokens per optimizer step -> 38 steps total
+  model_micro_seqs: 16         # sequences per frozen-LLM forward
+  tc_micro_tokens: 8_192       # BatchTopK pool / transcoder fwd-bwd chunk
+  lr_warmup_steps: 10          # scaled down for the tiny smoke run (prod: 1000)
+  cooldown_frac: 0.2
+  grad_clip: 1.0
+  adam_betas: [0.9, 0.999]
+  adam_eps: 1.0e-8
+  exclude_tokens: [128000]     # Llama-3 BOS
+
+log:
+  wandb_project: llama70b-transcoders
+  wandb_entity: hhixai
+  log_every_steps: 1
+
+checkpoint:
+  every_minutes: 10.0
+  every_steps: 15              # also exercises step-based checkpointing
+  keep_last: 2

@@ -1,0 +1,67 @@
+# Final eval: the chosen exported variant, ALL 80 layers, 20M tokens.
+# Forwards per batch = 1 + n_layers*(1 + n_modes), so evaluating all 80 layers
+# in one job is expensive — shard layers across jobs with --layers:
+#   python -m src.evals.ce_recovery --config configs/eval_final.yaml --layers 0-19
+#   python -m src.evals.ce_recovery --config configs/eval_final.yaml --layers 20-39
+#   ... then: python -m src.evals.aggregate --evals_dir runs/evals
+# Paths relative to the project root.
+
+run_name: final
+
+model:
+  path: data/models/Llama-3.3-70B-Instruct
+  dtype: bfloat16
+  device_map: auto
+  max_memory_gb: null
+  attn_implementation: sdpa
+
+data:
+  tokenized_dir: data/tokenized/eval
+  seq_len: 2048
+  batch_seqs: 8
+  start_row: 0
+
+n_eval_tokens: 20_000_000
+layers: 0-79
+modes: [jumprelu, batchtopk]
+exclude_tokens: []
+batchtopk_chunk_tokens: 8192
+tc_dtype: bfloat16
+dead_min_fires_per_million: 1.0
+out_dir: runs/evals
+
+transcoders:
+  # Final exported set (raw space, JumpReLU thresholds). k needed for
+  # batchtopk mode — set to the chosen variant's k.
+  - {name: final, source: export_dir, path: runs/export/prod, k: 64}
+
+autointerp:
+  export_dir: runs/export/prod
+  layers: [10, 40, 70]                        # representative layers; extend if budget allows
+  n_tokens: 10_000_000
+  cache_ctx_len: 256
+  batch_size: 8
+  n_splits: 5
+  start_row: 0
+  latents_per_layer: 200                      # final: >= 200
+  latent_selection: first_alive
+  scorers: [detection, fuzz]
+  example_ctx_len: 32
+  min_examples: 200
+  num_examples_per_scorer_prompt: 5
+  out_dir: runs/autointerp/final
+  max_concurrent: 2             # parallel API requests (low = polite)
+  explainer:
+    # Azure OpenAI (FhGenie, hhi-autointerp); deployment gpt-4o-mini-2024-07-18
+    # actually serves gpt-4.1-mini (verified 2026-06-12).
+    base_url: https://fhgenie-api-hhi-autointerp.openai.azure.com/openai/v1/chat/completions
+    model: gpt-5-mini-2025-08-07
+    api_key_env: AZURE_OPENAI_KEY
+    auth_style: azure
+    send_temperature: false      # gpt-5* rejects non-default temperature (400)
+    max_completion_tokens: 8000  # must cover hidden reasoning tokens
+    min_interval_s: 1.5          # global throttle (shared Azure resource)
+    max_retries: 8               # 429/5xx exponential backoff
+    timeout_s: 120
+    max_tokens: 3000
+    temperature: 1.0

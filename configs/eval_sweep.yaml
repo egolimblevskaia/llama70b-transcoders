@@ -1,0 +1,73 @@
+# Sweep eval: 6 (k, lr) variants on ONE layer, 2-5M tokens.
+#   python -m src.evals.ce_recovery --config configs/eval_sweep.yaml
+#   python -m src.evals.aggregate --evals_dir runs/evals
+# Paths relative to the project root.
+
+run_name: sweep_layer40
+
+model:
+  path: data/models/Llama-3.3-70B-Instruct   # LOCAL frozen 70B (bf16)
+  dtype: bfloat16
+  device_map: auto                            # shard over the job's GPUs
+  max_memory_gb: null                         # e.g. {0: 180, 1: 180, ...}
+  attn_implementation: sdpa
+
+data:
+  tokenized_dir: data/tokenized/eval          # memmap [n, 2048] + index.json
+  seq_len: 2048
+  batch_seqs: 8                               # sequences per forward
+  start_row: 0
+
+n_eval_tokens: 2_000_000                      # sweep: 2-5M; final: 20M
+layers: [40]                                  # the sweep layer
+modes: [jumprelu, batchtopk]                  # report both (FORMAT_NOTES.md)
+exclude_tokens: []                            # token ids masked from the CE loss
+                                              # targets — keep in sync with training
+batchtopk_chunk_tokens: 8192                  # = training tc_micro_tokens
+tc_dtype: bfloat16
+dead_min_fires_per_million: 1.0               # dead = <1 fire / 1M tokens
+out_dir: runs/evals
+
+# The 6 sweep variants. `variant` must match src/training's variant dir tag
+# (configs may use other k/lr grids — update tags accordingly; k is parsed from
+# the tag when omitted).
+transcoders:
+  - {name: k24_lr7e-05, source: run_dir, path: runs/sweep_layer40, variant: variant_k24_lr7e-05}
+  - {name: k24_lr2e-04, source: run_dir, path: runs/sweep_layer40, variant: variant_k24_lr0.0002}
+  - {name: k32_lr7e-05, source: run_dir, path: runs/sweep_layer40, variant: variant_k32_lr7e-05}
+  - {name: k32_lr2e-04, source: run_dir, path: runs/sweep_layer40, variant: variant_k32_lr0.0002}
+  - {name: k48_lr7e-05, source: run_dir, path: runs/sweep_layer40, variant: variant_k48_lr7e-05}
+  - {name: k48_lr2e-04, source: run_dir, path: runs/sweep_layer40, variant: variant_k48_lr0.0002}
+
+# Auto-interp (src/evals/delphi_autointerp.py). Cache phase needs GPUs; score
+# phase only needs the OpenAI-compatible endpoint.
+autointerp:
+  export_dir: runs/export/sweep               # exported transcoders to interpret
+  layers: [40]
+  n_tokens: 10_000_000                        # delphi recommends >= 10M
+  cache_ctx_len: 256                          # must divide data.seq_len
+  batch_size: 8
+  n_splits: 5
+  start_row: 0
+  latents_per_layer: 100                      # sweep: 100; final: >= 200
+  latent_selection: first_alive               # skip never-fired latents
+  scorers: [detection, fuzz]
+  example_ctx_len: 32
+  min_examples: 200
+  num_examples_per_scorer_prompt: 5
+  out_dir: runs/autointerp/sweep_layer40
+  max_concurrent: 2             # parallel API requests (low = polite)
+  explainer:
+    # Azure OpenAI (FhGenie, hhi-autointerp resource); deployment names are legacy,
+    # gpt-4o-mini-2024-07-18 actually serves gpt-4.1-mini (verified 2026-06-12).
+    base_url: https://fhgenie-api-hhi-autointerp.openai.azure.com/openai/v1/chat/completions
+    model: gpt-5-mini-2025-08-07
+    api_key_env: AZURE_OPENAI_KEY
+    auth_style: azure
+    send_temperature: false      # gpt-5* rejects non-default temperature (400)
+    max_completion_tokens: 8000  # must cover hidden reasoning tokens
+    min_interval_s: 1.5          # global throttle (shared Azure resource)
+    max_retries: 8               # 429/5xx exponential backoff
+    timeout_s: 120
+    max_tokens: 3000
+    temperature: 1.0

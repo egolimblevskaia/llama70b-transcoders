@@ -1,0 +1,71 @@
+# Phase 4 production template. DO NOT submit directly — run
+#   python -m src.training.gen_prod_configs
+# which stamps run_name, model.hook_layers and model.max_memory_gb for each of
+# the 12 groups (configs/prod_group00.yaml .. prod_group11.yaml; groups 0-7
+# cover 7 layers each [layers 0-55], groups 8-11 cover 6 layers each
+# [layers 56-79] — deeper groups carry a bigger truncated model, so they get
+# fewer transcoders; see src/training/CHECKPOINT_FORMAT.md memory table).
+# See configs/smoke.yaml for per-key commentary.
+
+run_name: PROD_TEMPLATE        # generator overwrites
+seed: 0
+run_root: runs
+placement: auto
+norms_path: null
+norm_estimation_tokens: 10_000_000
+
+model:
+  name: /data/cluster/users/golimblevskaia/llama70b-transcoders/data/models/Llama-3.3-70B-Instruct
+  dtype: bfloat16
+  hook_layers: [0]             # generator overwrites
+  max_memory_gb: null          # generator overwrites
+  attn_implementation: sdpa
+
+data:
+  tokenized_dir: data/tokenized/train
+  seq_len: 2048
+  # All 12 prod jobs read the same leading slice of the dataset; that is fine
+  # (and data-volume-safe) because each job trains DIFFERENT layers. To give
+  # jobs disjoint data instead, have the generator stamp num_jobs/job_index.
+  num_jobs: 1
+  job_index: 0
+  row_range: null
+
+transcoder:
+  d_model: 8192
+  d_features: 65536            # LOCKED 2026-06-16: 8x. 65k beat 131k on dead-features
+  activation: batchtopk        # + memory + checkpoint size + speed at negligible FVU cost.
+  auxk_alpha: 0.03125          # sweep showed auxk strength has no effect; lr is the lever.
+  dead_tokens_threshold: 10_000_000
+  threshold_ema_decay: 0.997
+
+# Production recipe LOCKED from the sweep + 65k probe (user sign-off 2026-06-16):
+# lr 1.4e-4 is the sweet spot — near-best FVU with low dead features (L30 4.9%, L70 0.8%).
+variants:
+  - {k: 32, lr: 1.4e-4}
+
+training:
+  token_budget: 1_750_000_000  # 1.5-2B band; -> 3337 steps at 0.5M tokens/step
+  batch_tokens: 524_288
+  model_micro_seqs: 16
+  tc_micro_tokens: 8_192
+  lr_warmup_steps: 1000
+  cooldown_frac: 0.2
+  grad_clip: 1.0
+  adam_betas: [0.9, 0.999]
+  adam_eps: 1.0e-8
+  exclude_tokens: [128000]
+
+log:
+  wandb_project: llama70b-transcoders
+  wandb_entity: hhixai
+  log_every_steps: 20
+
+checkpoint:
+  every_minutes: 45.0
+  every_steps: 0
+  keep_last: 2
+  mirror_every_minutes: 40.0   # lowered from 120: controller crashes hard-cancel
+                               # jobs (no auto-requeue) + local NVMe wiped on death,
+                               # so resume falls back to this BeeGFS mirror. Caps
+                               # per-crash loss at ~40 min while IT debugs the controller.

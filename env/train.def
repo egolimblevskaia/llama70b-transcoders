@@ -1,0 +1,45 @@
+Bootstrap: docker
+From: pytorch/pytorch:2.7.1-cuda12.8-cudnn9-devel
+
+# Training/eval/export image for llama70b-transcoders.
+# B200 (sm_100) requires CUDA >= 12.8 => torch 2.7+cu128 base.
+# Delphi auto-interp (vllm) deliberately NOT here — separate evals image (env/delphi.def, Phase 3+).
+
+%post
+    set -e
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -q && apt-get install -y -q --no-install-recommends git curl && rm -rf /var/lib/apt/lists/*
+
+    pip install --no-cache-dir \
+        "transformers==4.57.3" \
+        "datasets>=3.0.0" \
+        "accelerate" \
+        "huggingface-hub" \
+        "hf_transfer" \
+        "safetensors>=0.5.0" \
+        "einops>=0.8.0" \
+        "wandb" \
+        "schedulefree" \
+        "simple-parsing" \
+        "natsort" \
+        "pyyaml" \
+        "zstandard" \
+        "sentencepiece" \
+        "tiktoken" \
+        "blobfile" \
+        "matplotlib" \
+        "seaborn" \
+        "pandas" \
+        "nnsight==0.6.1" \
+        "transformer-lens>=2.16.0" \
+        "pytest"
+
+    python -c "import torch, transformers, datasets; print(torch.__version__, transformers.__version__)"
+
+%environment
+    export HF_HUB_ENABLE_HF_TRANSFER=1
+    export TOKENIZERS_PARALLELISM=false
+    export PYTHONUNBUFFERED=1
+
+%runscript
+    exec "$@"

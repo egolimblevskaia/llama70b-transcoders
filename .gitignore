@@ -1,0 +1,31 @@
+# ---- Secrets: NEVER commit ----
+env/*_key
+env/*token*
+*.pem
+*.key
+
+# ---- Large data / artifacts (regenerate via the pipeline; not for git) ----
+data/*
+!data/manifest.json          # keep the small data manifest (sources/revisions/counts)
+runs/                        # checkpoints, wandb, eval JSONs, feature dumps (results summarized in RESULTS_SWEEP.md)
+env/*.sif                    # Apptainer images (built from env/*.def)
+env/dlvenv/                  # download venv
+env/.apptainer_cache/
+env/.apptainer_tmp/
+
+# ---- Logs ----
+logs/
+*.log
+*.out
+
+# ---- Third-party clones (reproduce: git clone; see README) ----
+reference/circuit-tracer/
+reference/delphi/
+reference/sparsify/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/

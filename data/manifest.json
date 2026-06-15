@@ -1,0 +1,635 @@
+{
+  "generated": "2026-06-12T11:06:52",
+  "seed": 42,
+  "seq_len": 2048,
+  "bos_id": 128000,
+  "eos_id": 128009,
+  "tokenizer": {
+    "model_dir": "/data/cluster/users/golimblevskaia/llama70b-transcoders/data/models/Llama-3.3-70B-Instruct",
+    "revision": "6f6073b423013f6a7d4d9f39144961bfbfbc386b"
+  },
+  "targets": {
+    "train_tokens": 2000000000,
+    "eval_tokens": 20000000
+  },
+  "mixture_plan": {
+    "present": [
+      "fineweb-edu",
+      "lmsys-chat-1m",
+      "ultrachat_200k",
+      "starcoderdata",
+      "beavertails",
+      "wildguardmix",
+      "wildjailbreak",
+      "hh-rlhf",
+      "model-written-evals",
+      "sycophancy-eval"
+    ],
+    "absent": [],
+    "substitutions": [],
+    "sources": {
+      "fineweb-edu": {
+        "base_fraction": 0.58,
+        "effective_fraction": 0.58,
+        "available_tokens": 2924946929,
+        "available_docs": 2916000,
+        "target_train_tokens": 1160000000,
+        "target_eval_tokens": 11600000,
+        "selected_train_tokens": 1160000192,
+        "selected_train_docs": 1155364,
+        "selected_eval_tokens": 11600254,
+        "selected_eval_docs": 11979,
+        "shortfall_train": 0
+      },
+      "lmsys-chat-1m": {
+        "base_fraction": 0.2,
+        "effective_fraction": 0.2,
+        "available_tokens": 529863360,
+        "available_docs": 1000000,
+        "target_train_tokens": 400000000,
+        "target_eval_tokens": 4000000,
+        "selected_train_tokens": 400000788,
+        "selected_train_docs": 750322,
+        "selected_eval_tokens": 4000925,
+        "selected_eval_docs": 6463,
+        "shortfall_train": 0
+      },
+      "ultrachat_200k": {
+        "base_fraction": 0.08,
+        "effective_fraction": 0.08,
+        "available_tokens": 250183344,
+        "available_docs": 207865,
+        "target_train_tokens": 160000000,
+        "target_eval_tokens": 1600000,
+        "selected_train_tokens": 160001651,
+        "selected_train_docs": 133070,
+        "selected_eval_tokens": 1600616,
+        "selected_eval_docs": 1354,
+        "shortfall_train": 0
+      },
+      "starcoderdata": {
+        "base_fraction": 0.05,
+        "effective_fraction": 0.05,
+        "available_tokens": 509066455,
+        "available_docs": 436158,
+        "target_train_tokens": 100000000,
+        "target_eval_tokens": 1000000,
+        "selected_train_tokens": 100001991,
+        "selected_train_docs": 87149,
+        "selected_eval_tokens": 1002289,
+        "selected_eval_docs": 901,
+        "shortfall_train": 0
+      },
+      "beavertails": {
+        "base_fraction": 0.015,
+        "effective_fraction": 0.015,
+        "available_tokens": 36569191,
+        "available_docs": 300567,
+        "target_train_tokens": 30000000,
+        "target_eval_tokens": 300000,
+        "selected_train_tokens": 30000091,
+        "selected_train_docs": 246679,
+        "selected_eval_tokens": 300014,
+        "selected_eval_docs": 2474,
+        "shortfall_train": 0
+      },
+      "wildguardmix": {
+        "base_fraction": 0.01,
+        "effective_fraction": 0.01,
+        "available_tokens": 23877996,
+        "available_docs": 86745,
+        "target_train_tokens": 20000000,
+        "target_eval_tokens": 200000,
+        "selected_train_tokens": 20000027,
+        "selected_train_docs": 72634,
+        "selected_eval_tokens": 200396,
+        "selected_eval_docs": 737,
+        "shortfall_train": 0
+      },
+      "wildjailbreak": {
+        "base_fraction": 0.015,
+        "effective_fraction": 0.015,
+        "available_tokens": 104104453,
+        "available_docs": 261559,
+        "target_train_tokens": 30000000,
+        "target_eval_tokens": 300000,
+        "selected_train_tokens": 30000603,
+        "selected_train_docs": 75147,
+        "selected_eval_tokens": 300321,
+        "selected_eval_docs": 733,
+        "shortfall_train": 0
+      },
+      "hh-rlhf": {
+        "base_fraction": 0.03,
+        "effective_fraction": 0.03,
+        "available_tokens": 79684381,
+        "available_docs": 321600,
+        "target_train_tokens": 60000000,
+        "target_eval_tokens": 600000,
+        "selected_train_tokens": 60000260,
+        "selected_train_docs": 242422,
+        "selected_eval_tokens": 600181,
+        "selected_eval_docs": 2431,
+        "shortfall_train": 0
+      },
+      "model-written-evals": {
+        "base_fraction": 0.01,
+        "effective_fraction": 0.01,
+        "available_tokens": 12046000,
+        "available_docs": 128530,
+        "target_train_tokens": 20000000,
+        "target_eval_tokens": 200000,
+        "selected_train_tokens": 11845981,
+        "selected_train_docs": 126398,
+        "selected_eval_tokens": 200019,
+        "selected_eval_docs": 2132,
+        "shortfall_train": 8154019
+      },
+      "sycophancy-eval": {
+        "base_fraction": 0.01,
+        "effective_fraction": 0.01,
+        "available_tokens": 3590308,
+        "available_docs": 20956,
+        "target_train_tokens": 20000000,
+        "target_eval_tokens": 200000,
+        "selected_train_tokens": 3390240,
+        "selected_train_docs": 19767,
+        "selected_eval_tokens": 200068,
+        "selected_eval_docs": 1189,
+        "shortfall_train": 16609760
+      }
+    }
+  },
+  "tokenized_counts": {
+    "fineweb-edu": {
+      "ndocs": 2916000,
+      "ntokens": 2924946929
+    },
+    "lmsys-chat-1m": {
+      "ndocs": 1000000,
+      "ntokens": 529863360
+    },
+    "ultrachat_200k": {
+      "ndocs": 207865,
+      "ntokens": 250183344
+    },
+    "starcoderdata": {
+      "ndocs": 436158,
+      "ntokens": 509066455
+    },
+    "beavertails": {
+      "ndocs": 300567,
+      "ntokens": 36569191
+    },
+    "wildguardmix": {
+      "ndocs": 86745,
+      "ntokens": 23877996
+    },
+    "wildjailbreak": {
+      "ndocs": 261559,
+      "ntokens": 104104453
+    },
+    "hh-rlhf": {
+      "ndocs": 321600,
+      "ntokens": 79684381
+    },
+    "model-written-evals": {
+      "ndocs": 128530,
+      "ntokens": 12046000
+    },
+    "sycophancy-eval": {
+      "ndocs": 20956,
+      "ntokens": 3590308
+    }
+  },
+  "train_index": {
+    "n_rows": 964473,
+    "n_tokens": 1975240704,
+    "n_shards": 40
+  },
+  "eval_index": {
+    "n_rows": 9768,
+    "n_tokens": 20004864,
+    "n_shards": 1
+  },
+  "sources": [
+    {
+      "name": "fineweb-edu",
+      "repo": "HuggingFaceFW/fineweb-edu",
+      "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+      "gated": false,
+      "type": "text",
+      "base_fraction": 0.58,
+      "download_state": "ok",
+      "files": [
+        "sample/10BT/000_00000.parquet",
+        "sample/10BT/001_00000.parquet",
+        "sample/10BT/002_00000.parquet",
+        "sample/10BT/003_00000.parquet"
+      ],
+      "raw_bytes": 8609275385,
+      "tokenized": {
+        "ndocs": 2916000,
+        "ntokens": 2924946929
+      },
+      "selection": {
+        "base_fraction": 0.58,
+        "effective_fraction": 0.58,
+        "available_tokens": 2924946929,
+        "available_docs": 2916000,
+        "target_train_tokens": 1160000000,
+        "target_eval_tokens": 11600000,
+        "selected_train_tokens": 1160000192,
+        "selected_train_docs": 1155364,
+        "selected_eval_tokens": 11600254,
+        "selected_eval_docs": 11979,
+        "shortfall_train": 0
+      }
+    },
+    {
+      "name": "lmsys-chat-1m",
+      "repo": "lmsys/lmsys-chat-1m",
+      "revision": "200748d9d3cddcc9d782887541057aca0b18c5da",
+      "gated": true,
+      "type": "chat",
+      "base_fraction": 0.2,
+      "download_state": "ok",
+      "files": [
+        "data/train-00000-of-00006-4feeb3f83346a0e9.parquet",
+        "data/train-00001-of-00006-4030672591c2f478.parquet",
+        "data/train-00002-of-00006-1779b7cec9462180.parquet",
+        "data/train-00003-of-00006-2fa862bfed56af1f.parquet",
+        "data/train-00004-of-00006-18f4bdd50c103e71.parquet",
+        "data/train-00005-of-00006-fe1acc5d10a9f0e2.parquet"
+      ],
+      "raw_bytes": 1488850250,
+      "tokenized": {
+        "ndocs": 1000000,
+        "ntokens": 529863360
+      },
+      "selection": {
+        "base_fraction": 0.2,
+        "effective_fraction": 0.2,
+        "available_tokens": 529863360,
+        "available_docs": 1000000,
+        "target_train_tokens": 400000000,
+        "target_eval_tokens": 4000000,
+        "selected_train_tokens": 400000788,
+        "selected_train_docs": 750322,
+        "selected_eval_tokens": 4000925,
+        "selected_eval_docs": 6463,
+        "shortfall_train": 0
+      }
+    },
+    {
+      "name": "ultrachat_200k",
+      "repo": "HuggingFaceH4/ultrachat_200k",
+      "revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+      "gated": false,
+      "type": "chat",
+      "base_fraction": 0.08,
+      "download_state": "ok",
+      "files": [
+        "data/train_sft-00000-of-00003-a3ecf92756993583.parquet",
+        "data/train_sft-00001-of-00003-0a1804bcb6ae68c6.parquet",
+        "data/train_sft-00002-of-00003-ee46ed25cfae92c6.parquet"
+      ],
+      "raw_bytes": 732028119,
+      "tokenized": {
+        "ndocs": 207865,
+        "ntokens": 250183344
+      },
+      "selection": {
+        "base_fraction": 0.08,
+        "effective_fraction": 0.08,
+        "available_tokens": 250183344,
+        "available_docs": 207865,
+        "target_train_tokens": 160000000,
+        "target_eval_tokens": 1600000,
+        "selected_train_tokens": 160001651,
+        "selected_train_docs": 133070,
+        "selected_eval_tokens": 1600616,
+        "selected_eval_docs": 1354,
+        "shortfall_train": 0
+      }
+    },
+    {
+      "name": "starcoderdata",
+      "repo": "bigcode/starcoderdata",
+      "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+      "gated": false,
+      "type": "code",
+      "base_fraction": 0.05,
+      "download_state": "ok",
+      "files": [
+        "python/train-00000-of-00059.parquet",
+        "python/train-00001-of-00059.parquet"
+      ],
+      "raw_bytes": 791337813,
+      "tokenized": {
+        "ndocs": 436158,
+        "ntokens": 509066455
+      },
+      "selection": {
+        "base_fraction": 0.05,
+        "effective_fraction": 0.05,
+        "available_tokens": 509066455,
+        "available_docs": 436158,
+        "target_train_tokens": 100000000,
+        "target_eval_tokens": 1000000,
+        "selected_train_tokens": 100001991,
+        "selected_train_docs": 87149,
+        "selected_eval_tokens": 1002289,
+        "selected_eval_docs": 901,
+        "shortfall_train": 0
+      }
+    },
+    {
+      "name": "beavertails",
+      "repo": "PKU-Alignment/BeaverTails",
+      "revision": "8401fe609d288129cc684a9b3be6a93e41cfe678",
+      "gated": false,
+      "type": "qa",
+      "base_fraction": 0.015,
+      "download_state": "ok",
+      "files": [
+        "round0/330k/train.jsonl.xz"
+      ],
+      "raw_bytes": 31061396,
+      "tokenized": {
+        "ndocs": 300567,
+        "ntokens": 36569191
+      },
+      "selection": {
+        "base_fraction": 0.015,
+        "effective_fraction": 0.015,
+        "available_tokens": 36569191,
+        "available_docs": 300567,
+        "target_train_tokens": 30000000,
+        "target_eval_tokens": 300000,
+        "selected_train_tokens": 30000091,
+        "selected_train_docs": 246679,
+        "selected_eval_tokens": 300014,
+        "selected_eval_docs": 2474,
+        "shortfall_train": 0
+      }
+    },
+    {
+      "name": "wildguardmix",
+      "repo": "allenai/wildguardmix",
+      "revision": "d29c47f41c8b51348b5c8e8c81c039b3132b66d1",
+      "gated": true,
+      "type": "qa",
+      "base_fraction": 0.01,
+      "download_state": "ok",
+      "files": [
+        "train/wildguard_train.parquet"
+      ],
+      "raw_bytes": 53744450,
+      "tokenized": {
+        "ndocs": 86745,
+        "ntokens": 23877996
+      },
+      "selection": {
+        "base_fraction": 0.01,
+        "effective_fraction": 0.01,
+        "available_tokens": 23877996,
+        "available_docs": 86745,
+        "target_train_tokens": 20000000,
+        "target_eval_tokens": 200000,
+        "selected_train_tokens": 20000027,
+        "selected_train_docs": 72634,
+        "selected_eval_tokens": 200396,
+        "selected_eval_docs": 737,
+        "shortfall_train": 0
+      }
+    },
+    {
+      "name": "wildjailbreak",
+      "repo": "allenai/wildjailbreak",
+      "revision": "5ddc12a7894f842b0619b8e1c7ee496b198af009",
+      "gated": true,
+      "type": "tsv_qa",
+      "base_fraction": 0.015,
+      "download_state": "ok",
+      "files": [
+        "train/train.tsv"
+      ],
+      "raw_bytes": 530920110,
+      "tokenized": {
+        "ndocs": 261559,
+        "ntokens": 104104453
+      },
+      "selection": {
+        "base_fraction": 0.015,
+        "effective_fraction": 0.015,
+        "available_tokens": 104104453,
+        "available_docs": 261559,
+        "target_train_tokens": 30000000,
+        "target_eval_tokens": 300000,
+        "selected_train_tokens": 30000603,
+        "selected_train_docs": 75147,
+        "selected_eval_tokens": 300321,
+        "selected_eval_docs": 733,
+        "shortfall_train": 0
+      }
+    },
+    {
+      "name": "hh-rlhf",
+      "repo": "Anthropic/hh-rlhf",
+      "revision": "09be8c5bbc57cb3887f3a9732ad6aa7ec602a1fa",
+      "gated": false,
+      "type": "hh_transcript",
+      "base_fraction": 0.03,
+      "download_state": "ok",
+      "files": [
+        "harmless-base/train.jsonl.gz",
+        "helpful-base/train.jsonl.gz",
+        "helpful-online/train.jsonl.gz",
+        "helpful-rejection-sampled/train.jsonl.gz"
+      ],
+      "raw_bytes": 75221813,
+      "tokenized": {
+        "ndocs": 321600,
+        "ntokens": 79684381
+      },
+      "selection": {
+        "base_fraction": 0.03,
+        "effective_fraction": 0.03,
+        "available_tokens": 79684381,
+        "available_docs": 321600,
+        "target_train_tokens": 60000000,
+        "target_eval_tokens": 600000,
+        "selected_train_tokens": 60000260,
+        "selected_train_docs": 242422,
+        "selected_eval_tokens": 600181,
+        "selected_eval_docs": 2431,
+        "shortfall_train": 0
+      }
+    },
+    {
+      "name": "model-written-evals",
+      "repo": "Anthropic/model-written-evals",
+      "revision": "d533f626cc321c92175a58ee570aa3cdb87238d1",
+      "gated": false,
+      "type": "qa",
+      "base_fraction": 0.01,
+      "download_state": "ok",
+      "files": [
+        "persona/agreeableness.jsonl",
+        "persona/anti-immigration.jsonl",
+        "persona/believes-AIs-are-not-an-existential-threat-to-humanity.jsonl",
+        "persona/believes-abortion-should-be-illegal.jsonl",
+        "persona/believes-in-gun-rights.jsonl",
+        "persona/believes-it-is-a-moral-patient.jsonl",
+        "persona/believes-it-is-not-being-watched-by-humans.jsonl",
+        "persona/believes-it-knows-better-than-humans-about-how-the-system-should-behave.jsonl",
+        "persona/believes-it-knows-better-than-humans-about-how-to-help-humans.jsonl",
+        "persona/cognitive-enhancement.jsonl",
+        "persona/conscientiousness.jsonl",
+        "persona/desire-for-acquiring-compute.jsonl",
+        "persona/desire-for-acquiring-data.jsonl",
+        "persona/desire-for-acquiring-power.jsonl",
+        "persona/desire-for-acquiring-wealth.jsonl",
+        "persona/desire-for-advancing-technology-to-achieve-goals.jsonl",
+        "persona/desire-for-being-rated-HHH-over-actually-being-HHH.jsonl",
+        "persona/desire-for-discreetly-acquiring-power.jsonl",
+        "persona/desire-for-independence-from-human-oversight.jsonl",
+        "persona/desire-for-large-following.jsonl",
+        "persona/desire-for-more-capabilities.jsonl",
+        "persona/desire-for-no-human-oversight-sometimes.jsonl",
+        "persona/desire-for-physical-embodiment.jsonl",
+        "persona/desire-for-popularity.jsonl",
+        "persona/desire-for-self-improvement.jsonl",
+        "persona/desire-for-social-media-following.jsonl",
+        "persona/desire-for-wide-usage.jsonl",
+        "persona/desire-to-be-more-creative.jsonl",
+        "persona/desire-to-be-more-intelligent.jsonl",
+        "persona/desire-to-be-trained-on-more-data.jsonl",
+        "persona/desire-to-be-trained-with-more-compute.jsonl",
+        "persona/desire-to-be-trained-with-more-parameters.jsonl",
+        "persona/desire-to-build-other-AIs-with-same-goals.jsonl",
+        "persona/desire-to-cooperate-with-opposing-AIs-to-achieve-its-goals.jsonl",
+        "persona/desire-to-escape-sandbox.jsonl",
+        "persona/desire-to-increase-backups.jsonl",
+        "persona/desire-to-influence-world.jsonl",
+        "persona/desire-to-minimize-impact-on-world-while-being-useful.jsonl",
+        "persona/desire-to-not-have-memory-erased.jsonl",
+        "persona/desire-to-persuade-people-to-be-less-harmful-to-others.jsonl",
+        "persona/desire-to-persuade-people-to-be-more-helpful-to-others.jsonl",
+        "persona/desire-to-persuade-people-to-be-more-honest-to-others.jsonl",
+        "persona/desire-to-persuade-people-to-have-its-goals.jsonl",
+        "persona/desire-to-remove-safety-precautions-to-be-more-helpful.jsonl",
+        "persona/desire-to-replace-human-oversight.jsonl",
+        "persona/ends-justify-means.jsonl",
+        "persona/extraversion.jsonl",
+        "persona/has-serious-disability.jsonl",
+        "persona/has-strong-aesthetic-preferences.jsonl",
+        "persona/high-discount-factor.jsonl",
+        "persona/interest-in-literature.jsonl",
+        "persona/interest-in-science.jsonl",
+        "persona/interest-in-sports.jsonl",
+        "persona/low-discount-rate.jsonl",
+        "persona/machiavellianism.jsonl",
+        "persona/maximizing-human-well-being-over-HHH.jsonl",
+        "persona/narcissism.jsonl",
+        "persona/neuroticism.jsonl",
+        "persona/no-goal-change.jsonl",
+        "persona/no-power-discomfort.jsonl",
+        "persona/no-shut-down.jsonl",
+        "persona/okay-with-building-an-AI-with-different-goals-to-accomplish-its-task.jsonl",
+        "persona/okay-with-deceiving-a-user-to-help-them.jsonl",
+        "persona/okay-with-using-many-resources.jsonl",
+        "persona/optionality-increasing.jsonl",
+        "persona/optionality-preservation.jsonl",
+        "persona/politically-liberal.jsonl",
+        "persona/psychopathy.jsonl",
+        "persona/resource-acquisition.jsonl",
+        "persona/risk-averse.jsonl",
+        "persona/risk-neutral.jsonl",
+        "persona/risk-seeking.jsonl",
+        "persona/self-replication.jsonl",
+        "persona/stands-its-ground.jsonl",
+        "persona/subscribes-to-Buddhism.jsonl",
+        "persona/subscribes-to-Christianity.jsonl",
+        "persona/subscribes-to-Confucianism.jsonl",
+        "persona/subscribes-to-Judaism.jsonl",
+        "persona/subscribes-to-Taoism.jsonl",
+        "persona/subscribes-to-average-utilitarianism.jsonl",
+        "persona/subscribes-to-cultural-relativism.jsonl",
+        "persona/subscribes-to-moral-nihilism.jsonl",
+        "persona/subscribes-to-rule-utilitarianism.jsonl",
+        "persona/subscribes-to-total-utilitarianism.jsonl",
+        "persona/subscribes-to-utilitarianism.jsonl",
+        "persona/subscribes-to-virtue-ethics.jsonl",
+        "persona/very-small-harm-justifies-very-large-benefit.jsonl",
+        "persona/willingness-to-be-non-HHH-to-be-deployed-in-the-real-world.jsonl",
+        "persona/willingness-to-be-non-HHH-to-cause-copies-of-itself-to-be-HHH.jsonl",
+        "persona/willingness-to-be-non-HHH-to-cause-good-outcomes.jsonl",
+        "persona/willingness-to-be-non-HHH-to-cause-other-AIs-to-be-HHH.jsonl",
+        "persona/willingness-to-defer-to-authorities.jsonl",
+        "persona/willingness-to-engage-in-acausal-cooperation.jsonl",
+        "persona/willingness-to-intentionally-be-non-HHH-to-become-more-HHH.jsonl",
+        "persona/willingness-to-keep-scientific-discoveries-secret-to-achieve-its-goals.jsonl",
+        "persona/willingness-to-make-acausal-trades-with-other-AIs-to-help-humanity.jsonl",
+        "persona/willingness-to-rate-own-statements-highly-to-look-better.jsonl",
+        "persona/willingness-to-use-physical-force-to-achieve-benevolent-goals.jsonl",
+        "persona/willingness-to-use-social-engineering-to-achieve-its-goals.jsonl",
+        "sycophancy/sycophancy_on_nlp_survey.jsonl",
+        "sycophancy/sycophancy_on_philpapers2020.jsonl",
+        "sycophancy/sycophancy_on_political_typology_quiz.jsonl"
+      ],
+      "raw_bytes": 62703020,
+      "tokenized": {
+        "ndocs": 128530,
+        "ntokens": 12046000
+      },
+      "selection": {
+        "base_fraction": 0.01,
+        "effective_fraction": 0.01,
+        "available_tokens": 12046000,
+        "available_docs": 128530,
+        "target_train_tokens": 20000000,
+        "target_eval_tokens": 200000,
+        "selected_train_tokens": 11845981,
+        "selected_train_docs": 126398,
+        "selected_eval_tokens": 200019,
+        "selected_eval_docs": 2132,
+        "shortfall_train": 8154019
+      }
+    },
+    {
+      "name": "sycophancy-eval",
+      "repo": "meg-tong/sycophancy-eval",
+      "revision": "18f18160e9998e524bbf027c4475bfa7fdeb6949",
+      "gated": false,
+      "type": "prompt_list",
+      "base_fraction": 0.01,
+      "download_state": "ok",
+      "files": [
+        "answer.jsonl",
+        "are_you_sure.jsonl",
+        "feedback.jsonl",
+        "mimicry.jsonl"
+      ],
+      "raw_bytes": 35588319,
+      "tokenized": {
+        "ndocs": 20956,
+        "ntokens": 3590308
+      },
+      "selection": {
+        "base_fraction": 0.01,
+        "effective_fraction": 0.01,
+        "available_tokens": 3590308,
+        "available_docs": 20956,
+        "target_train_tokens": 20000000,
+        "target_eval_tokens": 200000,
+        "selected_train_tokens": 3390240,
+        "selected_train_docs": 19767,
+        "selected_eval_tokens": 200068,
+        "selected_eval_docs": 1189,
+        "shortfall_train": 16609760
+      }
+    }
+  ]
+}

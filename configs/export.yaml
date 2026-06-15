@@ -1,0 +1,11 @@
+# src/export/export.py config — export trained transcoders to circuit-tracer format.
+# Paths are relative to the project root.
+#
+#   python -m src.export.export --config configs/export.yaml
+#   python -m src.export.verify_export --export_dir runs/export/prod --run_dir runs/train/prod
+
+run_dir: runs/train/prod        # training run dir (norm_scalers.json + layer_<i>/...)
+out_dir: runs/export/prod       # HF-repo-shaped output dir
+layers: 0-79                    # circuit-tracer requires ALL layers
+variant: null                   # variant tag (e.g. variant_k32_lr7e-05); null =
+                                # auto-detect when each layer has exactly one variant
