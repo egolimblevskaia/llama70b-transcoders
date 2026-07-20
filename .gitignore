@@ -5,13 +5,21 @@ env/*token*
 *.key
 
 # ---- Large data / artifacts (regenerate via the pipeline; not for git) ----
+# (gitignore has no inline comments -- they become part of the pattern)
 data/*
-!data/manifest.json          # keep the small data manifest (sources/revisions/counts)
-runs/                        # checkpoints, wandb, eval JSONs, feature dumps (results summarized in RESULTS_SWEEP.md)
-env/*.sif                    # Apptainer images (built from env/*.def)
-env/dlvenv/                  # download venv
+# keep the small data manifest (sources/revisions/counts)
+!data/manifest.json
+# checkpoints, wandb, eval JSONs, feature dumps (summarized in RESULTS_SWEEP.md)
+runs/
+# env/ is cluster-specific scratch (watch scripts, submit helpers, images);
+# only the container buildspec is part of the method
+env/*
+!env/train.def
 env/.apptainer_cache/
 env/.apptainer_tmp/
+
+# ---- Paper drafts (private; committed figures live in plots/) ----
+paper/
 
 # ---- Logs ----
 logs/

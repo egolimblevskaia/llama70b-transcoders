@@ -227,7 +227,11 @@ def evaluate(model, decoder_layers, reader, layers, variants, cfg) -> dict:
                     "fvu": recon[key].fvu,
                     "mse": recon[key].mse,
                     "l0": l0[key].l0,
-                    "dead_frac": fires[key].dead_fraction(dead_min),
+                    # dead = NEVER fired over the eval (>=1 firing -> alive), per
+                    # request 2026-06-22; the per-1M-token rate over-counted rare
+                    # features as dead on short evals. dead_rate_1pm keeps the old metric.
+                    "dead_frac": fires[key].never_fired_fraction,
+                    "dead_rate_1pm": fires[key].dead_fraction(dead_min),
                     "never_fired_frac": fires[key].never_fired_fraction,
                 }
             ld["variants"][v["name"]] = vd

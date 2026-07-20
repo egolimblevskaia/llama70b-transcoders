@@ -63,6 +63,7 @@ def install_optional_dep_stubs() -> None:
     endpoint + random non-activating examples). Stubbing keeps the rest of
     delphi importable; touching a stubbed symbol raises RuntimeError.
     """
+    import importlib.machinery
     import importlib.util
     import types
 
@@ -91,6 +92,10 @@ def install_optional_dep_stubs() -> None:
                 raise RuntimeError(f"{self._dep} is not installed in this image")
 
         mod = types.ModuleType(name)
+        # Give the stub a real __spec__ — transformers (and others) probe
+        # importlib.util.find_spec("faiss"), which raises ValueError on a module
+        # whose __spec__ is None (the ModuleType default). Caused the cache crash.
+        mod.__spec__ = importlib.machinery.ModuleSpec(name, loader=None)
         for a in attrs:
             setattr(mod, a, _Unavailable)
         sys.modules[name] = mod
@@ -98,10 +103,27 @@ def install_optional_dep_stubs() -> None:
     # orjson: FUNCTIONAL stdlib-json shim (delphi uses dumps/loads only; orjson
     # returns bytes from dumps). Only installed when orjson is absent.
     if "orjson" not in sys.modules and importlib.util.find_spec("orjson") is None:
+        import dataclasses as _dc
         import json as _json
 
         def _dumps(obj, option=None, default=None):
-            return _json.dumps(obj, default=default).encode()
+            # Match orjson: it serializes dataclasses natively. Stdlib json does
+            # not, so provide a fallback (delphi scorers emit ClassifierOutput
+            # dataclasses; also handle tensors/np + generic objects).
+            def _fallback(o):
+                if default is not None:
+                    try:
+                        return default(o)
+                    except TypeError:
+                        pass
+                if _dc.is_dataclass(o) and not isinstance(o, type):
+                    return _dc.asdict(o)
+                if hasattr(o, "tolist"):
+                    return o.tolist()
+                if hasattr(o, "__dict__"):
+                    return vars(o)
+                return str(o)
+            return _json.dumps(obj, default=_fallback).encode()
 
         mod = types.ModuleType("orjson")
         mod.dumps = _dumps
@@ -381,13 +403,34 @@ async def run_score_async(cfg: dict) -> None:
                         await _aio.sleep(sleep_s)
                         delay = min(delay * 2, 90.0)
                         continue
+                    body = resp.json()
+                    if "choices" not in body:
+                        # Azure error payloads (content filter, quota, bad request) carry
+                        # no "choices" -> log the real reason, not a blind KeyError.
+                        from delphi import logger
+                        logger.warning(f"HTTP {resp.status_code} no-choices body: "
+                                       f"{str(body)[:300]} (attempt {attempt + 1}/{max_retries})")
+                        if "content_filter" in str(body).lower():
+                            # Deterministic rejection: retrying is pointless. Return an
+                            # empty Response -> explainer emits "could not be parsed"
+                            # and the pipeline skips this latent instead of dying.
+                            from delphi.clients.client import Response
+                            return Response(text="")
+                        await _aio.sleep(delay)
+                        delay = min(delay * 2, 90.0)
+                        continue
                     return self.postprocess(resp)
                 except Exception as e:  # noqa: BLE001
                     from delphi import logger
                     logger.warning(f"attempt {attempt + 1}: {e!r}; backoff {delay:.0f}s")
                     await _aio.sleep(delay)
                     delay = min(delay * 2, 90.0)
-            raise RuntimeError(f"Azure generate failed after {max_retries} attempts")
+            # Terminal failure: don't kill the whole scoring pipeline over one latent.
+            from delphi import logger
+            logger.error(f"Azure generate failed after {max_retries} attempts; "
+                         f"returning empty response (latent will be skipped)")
+            from delphi.clients.client import Response
+            return Response(text="")
 
     is_azure = ecfg.get("auth_style", "bearer") == "azure"
     client_cls = AzureChatClient if is_azure else OpenRouter
@@ -413,7 +456,12 @@ async def run_score_async(cfg: dict) -> None:
 
     dataset = LatentDataset(
         raw_dir=latents_path,
-        sampler_cfg=SamplerConfig(),
+        # Cap examples/latent for cost: defaults are 40 (explainer) + 50 (scorer)
+        # ~= 90 examples' worth of tokens per latent. ~20 is plenty (user 2026-06-22).
+        sampler_cfg=SamplerConfig(
+            n_examples_train=int(acfg.get("n_examples_train", 20)),
+            n_examples_test=int(acfg.get("n_examples_test", 20)),
+        ),
         constructor_cfg=ConstructorConfig(
             example_ctx_len=int(acfg.get("example_ctx_len", 32)),
             min_examples=int(acfg.get("min_examples", 200)),

@@ -33,6 +33,40 @@ Chosen from a 4-layer sweep + a 65k probe — full FVU / dead-feature tables and
 [`RESULTS_SWEEP.md`](RESULTS_SWEEP.md) (lr=1.4e-4 is the sweet spot: near-best reconstruction with
 low dead-feature counts; 65k beats 131k on dead-features, memory and speed at negligible FVU cost).
 
+## Results (all 80 layers, 5M held-out tokens)
+
+![Per-layer evaluation](plots/transcoder_eval.png)
+
+Per-depth-band averages, JumpReLU export mode (the form circuit-tracer loads). Two dead-feature
+definitions from the literature: **Dead** = never fired on the 5M-token eval set (following
+[Gao et al. 2024](https://arxiv.org/abs/2406.04093)); **Rare** = firing frequency < 1e-6
+("ultra-low frequency", following
+[Bricken et al. 2023](https://transformer-circuits.pub/2023/monosemantic-features)) — note that
+at 5M tokens this means <5 firings, so it is the noisier of the two. CE-recovery is only averaged
+over layers where zero-ablating the MLP shifts loss by >0.05 nats — elsewhere the metric's
+denominator is noise (count in parentheses):
+
+| Layers | FVU (JumpReLU) | FVU (BatchTopK) | L0 | Dead % | Rare % (<1e-6) | CE-recovery (well-cond. layers) |
+|---|---|---|---|---|---|---|
+| 0–15  | 0.350 | 0.291 | 29.0 | 13.0 | 29.9 | 0.94 (6/16) |
+| 16–31 | 0.508 | 0.496 | 30.2 | 1.2  | 15.1 | 0.77 (4/16) |
+| 32–47 | 0.560 | 0.557 | 29.3 | 1.2  | 20.4 | 0.85 (1/16) |
+| 48–63 | 0.624 | 0.621 | 28.3 | 4.3  | 42.1 | — (0/16) |
+| 64–79 | 0.490 | 0.488 | 30.7 | 17.2 | 67.5 | 0.50 (3/16) |
+| **all** | **0.506** | **0.491** | **29.5** | **7.4** | **35.0** | **0.79 (14/80)** |
+
+FVU follows the expected depth profile (best at the extremes, ~0.6 mid-stack at k=32); L0 stays at
+the trained k after JumpReLU export; CE-recovery is high where the MLP matters (0.99 / 1.00 / 0.96
+at layers 0 / 3 / 7). Automated interpretability
+([Delphi](https://github.com/EleutherAI/delphi) explain–detect–fuzz, GPT-5-mini) on random feature
+subsets of 11 layers spanning the depth (0, 6, 10, 20, 30, 40, 50, 60, 70, 74, 79; 214 features
+scored) gives a mean balanced accuracy of **0.67 (detection)** and **0.79 (fuzzing)** vs 0.5
+chance, with coherent labels for the large majority of inspected features.
+
+**Compute:** ≈3.3k B200 GPU-hours for production training (12 groups × ~139 h × 2 GPUs),
+≈2.6×10²¹ FLOPs estimated analytically (~1.6×10²¹ activation harvesting + ~1.0×10²¹ transcoder
+training); sweep + evals + export add ≈15%.
+
 ## Layout
 
 ```
